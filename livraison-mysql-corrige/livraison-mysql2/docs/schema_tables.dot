@@ -1,0 +1,30 @@
+// Schéma relationnel (tables MySQL) – clés primaires en gras, clés étrangères en italique
+digraph MLD {
+  graph [rankdir=LR, splines=true, nodesep=0.5, ranksep=1.2, pad=0.4, fontname="DejaVu Sans",
+         label=<<b>Schéma des tables MySQL (create_tables.sql)</b>>, labelloc=t, fontsize=20];
+  node  [shape=plain, fontname="DejaVu Sans", fontsize=12];
+  edge  [color="#444444", arrowhead=teetee, arrowtail=crowodot, dir=both, fontname="DejaVu Sans", fontsize=10];
+
+  moto [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#222E76"><font color="white"><b>moto</b></font></td></tr>
+    <tr><td align="left" balign="left"><b>id</b><br/>immatriculation  (unique)<br/>modele</td></tr></table>>];
+  livreur [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#222E76"><font color="white"><b>livreur</b></font></td></tr>
+    <tr><td align="left" balign="left"><b>id</b><br/>nom</td></tr></table>>];
+  depot [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#222E76"><font color="white"><b>depot</b></font></td></tr>
+    <tr><td align="left" balign="left"><b>id</b><br/>nom  (unique)</td></tr></table>>];
+  zone [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#222E76"><font color="white"><b>zone</b></font></td></tr>
+    <tr><td align="left" balign="left"><b>id</b><br/>nom  (unique)</td></tr></table>>];
+  distance [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#b58900"><font color="white"><b>distance</b></font></td></tr>
+    <tr><td align="left" balign="left"><b>id</b><br/><i>depot_id</i><br/><i>zone_id</i><br/>km  DECIMAL(6,2)<br/>unique (depot_id, zone_id)</td></tr></table>>];
+  tournee [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#222E76"><font color="white"><b>tournee</b></font></td></tr>
+    <tr><td align="left" balign="left"><b>id</b><br/><i>moto_id</i><br/><i>livreur_id</i><br/><i>depot_id</i><br/><i>zone_id</i><br/>debut  DATETIME<br/>fin  DATETIME<br/>recette  INT<br/>carburant  INT<br/>FK (depot_id, zone_id) → distance<br/>trigger : règles du jour</td></tr></table>>];
+  panne [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#222E76"><font color="white"><b>panne</b></font></td></tr>
+    <tr><td align="left" balign="left"><b>id</b><br/><i>moto_id</i><br/>date_debut  DATE<br/>date_fin  DATE (null = en cours)</td></tr></table>>];
+  versement_minimum [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#222E76"><font color="white"><b>versement_minimum</b></font></td></tr>
+    <tr><td align="left" balign="left"><b>id</b><br/><i>moto_id</i><br/>montant  INT<br/>date_effet  DATE<br/>unique (moto_id, date_effet)</td></tr></table>>];
+  taux_salaire [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#8a1c1c"><font color="white"><b>taux_salaire</b></font></td></tr>
+    <tr><td align="left" balign="left"><b>id</b><br/>taux_haut  DECIMAL(5,2)  (25)<br/>taux_bas  DECIMAL(5,2)  (8)<br/>date_effet  DATE  (unique)</td></tr></table>>];
+
+  tournee -> moto; tournee -> livreur; tournee -> depot; tournee -> zone; tournee -> distance;
+  distance -> depot; distance -> zone;
+  panne -> moto; versement_minimum -> moto;
+}

@@ -141,43 +141,6 @@ CREATE TABLE nombre (
 ) ENGINE = InnoDB;
 INSERT INTO nombre (n) VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12),(13),(14),(15),(16),(17),(18),(19),(20),(21),(22),(23),(24),(25),(26),(27),(28),(29),(30),(31),(32),(33),(34),(35),(36),(37),(38),(39),(40),(41),(42),(43),(44),(45),(46),(47),(48),(49),(50),(51),(52),(53),(54),(55),(56),(57),(58),(59),(60),(61),(62),(63),(64),(65),(66),(67),(68),(69),(70),(71),(72),(73),(74),(75),(76),(77),(78),(79),(80),(81),(82),(83),(84),(85),(86),(87),(88),(89),(90),(91),(92),(93),(94),(95),(96),(97),(98),(99),(100),(101),(102),(103),(104),(105),(106),(107),(108),(109),(110),(111),(112),(113),(114),(115),(116),(117),(118),(119);
 
--- ---------------------------------------------------------------------
--- 6) RÈGLE DE GESTION appliquée par la base : TRIGGER sur tournee
---    - un livreur ne change pas de moto au cours d'une même journée ;
---    - une moto n'a qu'un livreur par jour (le versement est calculé par moto et par jour) ;
---    - une moto en panne ne peut pas faire de tournée.
--- ---------------------------------------------------------------------
-DROP TRIGGER IF EXISTS trg_tournee_regles;
-DELIMITER $$
-CREATE TRIGGER trg_tournee_regles
-BEFORE INSERT ON tournee
-FOR EACH ROW
-BEGIN
-    IF EXISTS (SELECT 1 FROM tournee t
-               WHERE t.livreur_id = NEW.livreur_id
-                 AND DATE(t.debut) = DATE(NEW.debut)
-                 AND t.moto_id <> NEW.moto_id) THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Ce jour-là, ce livreur conduit déjà une autre moto : il ne peut pas en changer.';
-    END IF;
-
-    IF EXISTS (SELECT 1 FROM tournee t
-               WHERE t.moto_id = NEW.moto_id
-                 AND DATE(t.debut) = DATE(NEW.debut)
-                 AND t.livreur_id <> NEW.livreur_id) THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Ce jour-là, cette moto est déjà conduite par un autre livreur.';
-    END IF;
-
-    IF EXISTS (SELECT 1 FROM panne p
-               WHERE p.moto_id = NEW.moto_id
-                 AND DATE(NEW.debut) BETWEEN p.date_debut AND COALESCE(p.date_fin, DATE '9999-12-31')) THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Cette moto est en panne à cette date.';
-    END IF;
-END$$
-DELIMITER ;
-
 -- =====================================================================
 --  VUES (les requêtes de l'énoncé s'appuient dessus)
 -- =====================================================================
@@ -249,3 +212,42 @@ SELECT b.*,
        ROUND(b.versement * CASE WHEN b.versement_min IS NOT NULL AND b.versement >= b.versement_min
                                 THEN b.taux_haut ELSE b.taux_bas END / 100, 0) AS salaire
 FROM v_salaire_base b;
+
+-- ---------------------------------------------------------------------
+-- ATTENTION : le trigger est placé EN DERNIER. S'il échoue (erreur 1419 : droits SUPER / log_bin),
+-- les tables et les vues sont déjà créées et l'application fonctionne ; seule la règle du trigger manque.
+-- 7) RÈGLE DE GESTION appliquée par la base : TRIGGER sur tournee
+--    - un livreur ne change pas de moto au cours d'une même journée ;
+--    - une moto n'a qu'un livreur par jour (le versement est calculé par moto et par jour) ;
+--    - une moto en panne ne peut pas faire de tournée.
+-- ---------------------------------------------------------------------
+DROP TRIGGER IF EXISTS trg_tournee_regles;
+DELIMITER $$
+CREATE TRIGGER trg_tournee_regles
+BEFORE INSERT ON tournee
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT 1 FROM tournee t
+               WHERE t.livreur_id = NEW.livreur_id
+                 AND DATE(t.debut) = DATE(NEW.debut)
+                 AND t.moto_id <> NEW.moto_id) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Ce jour-là, ce livreur conduit déjà une autre moto : il ne peut pas en changer.';
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM tournee t
+               WHERE t.moto_id = NEW.moto_id
+                 AND DATE(t.debut) = DATE(NEW.debut)
+                 AND t.livreur_id <> NEW.livreur_id) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Ce jour-là, cette moto est déjà conduite par un autre livreur.';
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM panne p
+               WHERE p.moto_id = NEW.moto_id
+                 AND DATE(NEW.debut) BETWEEN p.date_debut AND COALESCE(p.date_fin, DATE '9999-12-31')) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Cette moto est en panne à cette date.';
+    END IF;
+END$$
+DELIMITER ;

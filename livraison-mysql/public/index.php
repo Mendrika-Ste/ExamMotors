@@ -15,6 +15,12 @@ Flight::register('db', PDO::class, [$config['db_dsn'], $config['db_user'], $conf
 Flight::set('flight.views.path', $config['views_path']);
 Flight::set('jours_par_mois', $config['jours_par_mois']);
 
+// Toute exception (SQL, vue manquante...) donne une page d'erreur explicite au lieu d'un 500 muet
+Flight::map('error', function (Throwable $e) use ($config) {
+    error_log(get_class($e) . ' : ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    afficher_erreur($e, $config['debug']);
+});
+
 require __DIR__ . '/../app/config/routes.php';
 
 Flight::start();

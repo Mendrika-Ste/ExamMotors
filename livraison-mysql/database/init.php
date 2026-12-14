@@ -1,8 +1,10 @@
 <?php
-// Crée la base MySQL : create_tables.sql (tables, trigger, vues) puis data_test.sql (données de test).
-// Usage :  php database/init.php            (schéma + données de test)
-//          php database/init.php --vide     (schéma seul)
+// Crée la base MySQL.
+// Usage :  php database/init.php            schéma + données de test   (⚠ EFFACE les tables existantes)
+//          php database/init.php --vide     schéma seul                (⚠ EFFACE aussi)
+//          php database/init.php --vues     recrée seulement les 5 vues (vos données sont conservées)
 $config = require __DIR__ . '/../app/config/config.php';
+require __DIR__ . '/../app/Models/SchemaModel.php';
 
 try {
     $pdo = new PDO($config['db_serveur_dsn'], $config['db_user'], $config['db_pass']);
@@ -13,7 +15,11 @@ try {
 }
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-/** Exécute un fichier .sql instruction par instruction (gère les lignes « DELIMITER $$ » des triggers). */
+/**
+ * Exécute un fichier .sql instruction par instruction (gère les lignes « DELIMITER $$ » des triggers).
+ * Une erreur sur un TRIGGER n'est qu'un avertissement (droits SUPER / log_bin...) : on continue,
+ * pour que les tables et les vues soient quand même créées. Toute autre erreur arrête le script.
+ */
 function executer_fichier(PDO $pdo, string $fichier): int
 {
     $delimiteur = ';';
@@ -26,18 +32,44 @@ function executer_fichier(PDO $pdo, string $fichier): int
         $instruction .= $ligne . "\n";
         if (substr(rtrim($instruction), -strlen($delimiteur)) === $delimiteur) {
             $sql = substr(rtrim($instruction), 0, -strlen($delimiteur));
-            $pdo->exec($sql);
-            $nb++;
+            try {
+                $pdo->exec($sql);
+                $nb++;
+            } catch (PDOException $e) {
+                if (preg_match('/^\s*(CREATE|DROP)\s+TRIGGER/i', $sql)) {
+                    fwrite(STDERR, "⚠ Trigger non créé : " . $e->getMessage() . "\n"
+                        . "  (erreur 1419 : exécuter une fois  SET GLOBAL log_bin_trust_function_creators = 1;  puis relancer.)\n"
+                        . "  Les tables et les vues sont créées ; l'application fonctionne sans le trigger.\n");
+                } else {
+                    $debut = trim(strtok($sql, "\n"));
+                    fwrite(STDERR, "✗ Erreur dans " . basename($fichier) . " : " . $e->getMessage() . "\n  Instruction : $debut\n");
+                    exit(1);
+                }
+            }
             $instruction = '';
         }
     }
     return $nb;
 }
 
-$n = executer_fichier($pdo, __DIR__ . '/create_tables.sql');
-echo "create_tables.sql : $n instructions exécutées\n";
-if (!in_array('--vide', $argv ?? [], true)) {
-    $n = executer_fichier($pdo, __DIR__ . '/data_test.sql');
-    echo "data_test.sql     : $n instructions exécutées\n";
+$options = $argv ?? [];
+if (in_array('--vues', $options, true)) {
+    $n = executer_fichier($pdo, __DIR__ . '/vues.sql');
+    echo "vues.sql          : $n instructions exécutées (données conservées)\n";
+} else {
+    $n = executer_fichier($pdo, __DIR__ . '/create_tables.sql');
+    echo "create_tables.sql : $n instructions exécutées\n";
+    if (!in_array('--vide', $options, true)) {
+        $n = executer_fichier($pdo, __DIR__ . '/data_test.sql');
+        echo "data_test.sql     : $n instructions exécutées\n";
+    }
 }
-echo "Base MySQL prête.\n";
+
+// Contrôle final : la base est-elle complète ?
+$base = new PDO($config['db_dsn'], $config['db_user'], $config['db_pass']);
+$base->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$p = (new App\Models\SchemaModel($base))->problemes();
+foreach ($p['erreurs'] as $m)         fwrite(STDERR, "✗ $m\n");
+foreach ($p['avertissements'] as $m)  fwrite(STDERR, "⚠ $m\n");
+if ($p['erreurs']) { fwrite(STDERR, "Base INCOMPLÈTE. Détail : php database/verifier.php\n"); exit(1); }
+echo "Base MySQL prête (tables et vues vérifiées).\n";

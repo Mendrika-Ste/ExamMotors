@@ -12,7 +12,10 @@ PHP **Flight MVC** + **MySQL**, construit sur votre gabarit `flight-sqlite-demo`
 | Tables de référence, distance par couple, tournées, pannes, paramètres historisés | `database/create_tables.sql` |
 | Données de test | `database/data_test.sql` |
 | Les 7 requêtes de l'énoncé | `database/requetes.sql` |
-| Création automatique de la base | `database/init.php` |
+| Création automatique de la base (`--vues` : recrée seulement les vues, sans perdre de données) | `database/init.php` |
+| Les 5 vues seules (réparation d'une erreur 500 « table/vue absente ») | `database/vues.sql` |
+| Diagnostic : base complète ? les 7 rapports s'exécutent-ils ? | `database/verifier.php` |
+| Contrôle de complétude utilisé par l'accueil et les scripts | `app/Models/SchemaModel.php` |
 | Projet Flight installé, structure MVC, connexion configurée | tout le dossier (`vendor/`, `app/`, `public/`, `app/config/config.php`) |
 | Preuve « anciens salaires inchangés » | `tests/verif_salaires.php` |
 
@@ -39,7 +42,10 @@ La connexion se règle dans `app/config/config.php` : par défaut `127.0.0.1:330
 | `could not find driver` | activer `extension=pdo_mysql` dans `php.ini` |
 | `Access denied for user 'root'` | renseigner `DB_PASS` (ou le mot de passe dans `config.php`) |
 | Erreur **1419** « You do not have the SUPER privilege and binary logging is enabled » à la création du trigger | lancer le script avec `root`, ou exécuter une fois `SET GLOBAL log_bin_trust_function_creators = 1;` |
-| `Table ... doesn't exist` | relancer `php database/init.php` |
+| `Table ... doesn't exist` | relancer `php database/init.php` (⚠ efface les données) |
+| **Erreur 500 sur un rapport alors que l'accueil s'affiche** (ex. `Table 'livraison_moto.v_journee_moto' doesn't exist`) | une **vue** manque. L'accueil affiche maintenant un bandeau rouge si la base est incomplète. Lancer `php database/init.php --vues` : les 5 vues sont recréées et **vos données sont conservées**. Détail : `php database/verifier.php` |
+| Le script SQL s'arrête au trigger (erreur 1419) | les vues sont maintenant créées **avant** le trigger : l'application marche quand même. `init.php` ne s'arrête plus sur une erreur de trigger (simple avertissement) |
+| Page « Erreur 500 » avec un détail technique | normal en développement ; `APP_DEBUG=0` masque le détail (l'erreur reste écrite dans le journal PHP) |
 
 > Testé sur **MySQL 8.0** (mode strict, `ONLY_FULL_GROUP_BY` actif). Le SQL évite volontairement les CTE récursives et les fonctions de fenêtrage pour rester compatible avec MySQL 5.7 et MariaDB (non testés). Avant MySQL 8.0.16, les `CHECK` sont ignorés : les mêmes contrôles sont faits en PHP.
 

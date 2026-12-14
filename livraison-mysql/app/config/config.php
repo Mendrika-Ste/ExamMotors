@@ -17,5 +17,6 @@ return [
     'db_user'        => env_ou('DB_USER', 'root'),
     'db_pass'        => env_ou('DB_PASS', ''),
     'views_path'     => __DIR__ . '/../views',
+    'debug'          => env_ou('APP_DEBUG', '1') !== '0',   // 1 = affiche le détail des erreurs 500 (APP_DEBUG=0 pour le masquer)
     'jours_par_mois' => 25,   // une moto doit travailler 25 jours par mois (énoncé)
 ];
