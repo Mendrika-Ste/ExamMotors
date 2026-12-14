@@ -49,15 +49,15 @@
 | [x] | Projet Flight MVC installé (`composer install`) et page d'accueil affichée | | Fait | |
 | [x] | Structure MVC en place (`controllers`, `models`, `views`, `config`) | |Fait | |
 | [x] | Connexion à la base configurée et testée | | À faire | |
-| [x] | Répartition des tâches entre les deux membres du binôme | | À faire | |
-| [x] | Lecture complète du sujet et liste des questions au besoin | | À faire | |
+| [x] | Répartition des tâches entre les deux membres du binôme | | Fait | |
+| [x] | Lecture complète du sujet et liste des questions au besoin | | Fait | |
 
 ## 1. Conception de la base de données
 
 | ✔ | Tâche | Qui | Statut | Remarque |
 |---|---|---|---|---|
-| [ ] | Règles de gestion listées (livreur change de moto d'un jour à l'autre, jamais en cours de tournée) | | À faire | |
-| [ ] | Modèle conceptuel de données (MCD) dessiné | | À faire | |
+| [x] | Règles de gestion listées (livreur change de moto d'un jour à l'autre, jamais en cours de tournée) | | Fait | |
+| [x] | Modèle conceptuel de données (MCD) dessiné | | Fait | |
 | [ ] | Modèle logique de données (MLD) rédigé | | À faire | |
 | [ ] | Tables de référence : motos, livreurs, dépôts, zones de livraison | | À faire | |
 | [ ] | Distance en km définie par couple (dépôt de départ, zone de livraison) | | À faire | |
