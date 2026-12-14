@@ -60,8 +60,8 @@ if (in_array('--vues', $options, true)) {
     $n = executer_fichier($pdo, __DIR__ . '/create_tables.sql');
     echo "create_tables.sql : $n instructions exécutées\n";
     if (!in_array('--vide', $options, true)) {
-        $n = executer_fichier($pdo, __DIR__ . '/data_test.sql');
-        echo "data_test.sql     : $n instructions exécutées\n";
+        $n = executer_fichier($pdo, __DIR__ . '/insert_data.sql');
+        echo "insert_data.sql   : $n instructions exécutées\n";
     }
 }
 
