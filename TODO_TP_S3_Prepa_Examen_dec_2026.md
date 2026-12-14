@@ -21,9 +21,9 @@
 | Étudiant 2 : ANDRIALALAINA, Mendrika Stephanie | |
 | Étudiant 2 : ETU004731 | |
 | Étudiant 2 : Mendrika-Ste | |
-| SGBD choisi (MySQL ou PostgreSQL) | |
-| Lien du dépôt Git | |
-| Date de dernière mise à jour | |
+| SGBD choisi (MySQL ou PostgreSQL) | MySQL|
+| Lien du dépôt Git |https://github.com/Mendrika-Ste/ExamMotors |
+| Date de dernière mise à jour |14 decembre 2026 |
 
 ## Avancement global
 
@@ -45,9 +45,9 @@
 
 | ✔ | Tâche | Qui | Statut | Remarque |
 |---|---|---|---|---|
-| [] | Dépôt Git créé et partagé avec l'enseignant | | À faire | |
-| [ ] | Projet Flight MVC installé (`composer install`) et page d'accueil affichée | | À faire | |
-| [ ] | Structure MVC en place (`controllers`, `models`, `views`, `config`) | | À faire | |
+| [x] | Dépôt Git créé et partagé avec l'enseignant | | Fait | |
+| [x] | Projet Flight MVC installé (`composer install`) et page d'accueil affichée | | Fait | |
+| [x] | Structure MVC en place (`controllers`, `models`, `views`, `config`) | |Fait | |
 | [ ] | Connexion à la base configurée et testée | | À faire | |
 | [ ] | Répartition des tâches entre les deux membres du binôme | | À faire | |
 | [ ] | Lecture complète du sujet et liste des questions au besoin | | À faire | |
