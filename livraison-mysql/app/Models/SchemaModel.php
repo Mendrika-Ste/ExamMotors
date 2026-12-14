@@ -1,7 +1,7 @@
 <?php
 namespace App\Models;
 
-use PDO;
+use App\Database\MySQLiDatabase;
 use Throwable;
 
 /** Contrôle que la base est complète : tables, vues (et qu'elles se lisent sans erreur), trigger. */
@@ -12,7 +12,7 @@ class SchemaModel
     public const VUES    = ['v_tournee', 'v_journee_moto', 'v_mois', 'v_salaire_base', 'v_salaire_journalier'];
     public const TRIGGER = 'trg_tournee_regles';
 
-    public function __construct(private PDO $db) {}
+    public function __construct(private MySQLiDatabase $db) {}
 
     /**
      * @return array{erreurs: string[], avertissements: string[], reparation: string}
@@ -28,7 +28,7 @@ class SchemaModel
 
         $objets = [];
         $st = $this->db->query('SELECT TABLE_NAME, TABLE_TYPE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()');
-        foreach ($st->fetchAll(PDO::FETCH_NUM) as [$nom, $type]) {
+        foreach ($st->fetchAll(MYSQLI_NUM) as [$nom, $type]) {
             $objets[strtolower($nom)] = $type;
         }
 

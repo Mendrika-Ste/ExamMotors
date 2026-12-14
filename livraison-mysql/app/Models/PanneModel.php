@@ -2,11 +2,11 @@
 namespace App\Models;
 
 use InvalidArgumentException;
-use PDO;
+use App\Database\MySQLiDatabase;
 
 class PanneModel
 {
-    public function __construct(private PDO $db) {}
+    public function __construct(private MySQLiDatabase $db) {}
 
     public function findAll(): array
     {

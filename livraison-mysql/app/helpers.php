@@ -32,7 +32,7 @@ function conseil_erreur(Throwable $e): string
     if (preg_match('/1049|Unknown database/i', $m))               return "La base livraison_moto n'existe pas : lancer « php database/init.php ».";
     if (preg_match('/1045|Access denied/i', $m))                   return "Identifiants MySQL refusés : renseigner DB_USER / DB_PASS (voir app/config/config.php).";
     if (preg_match('/2002|2006|Connection refused|No such file/i', $m)) return "MySQL ne répond pas : le démarrer (XAMPP/WAMP/Laragon) et vérifier DB_HOST / DB_PORT.";
-    if (preg_match('/could not find driver/i', $m))                return "Activer extension=pdo_mysql dans php.ini.";
+    if (preg_match('/mysqli|undefined function.*mysqli|class \"?mysqli/i', $m)) return "Activer l'extension mysqli de PHP (php8.3-mysql sous Ubuntu).";
     return "Lancer « php database/verifier.php » pour tester la base et les 7 rapports.";
 }
 

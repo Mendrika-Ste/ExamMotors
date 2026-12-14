@@ -1,12 +1,12 @@
 <?php
 namespace App\Models;
 
-use PDO;
+use App\Database\MySQLiDatabase;
 
 /** Listes de référence utilisées par les formulaires. */
 class ReferenceModel
 {
-    public function __construct(private PDO $db) {}
+    public function __construct(private MySQLiDatabase $db) {}
 
     public function motos(): array
     {

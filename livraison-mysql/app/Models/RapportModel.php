@@ -1,12 +1,12 @@
 <?php
 namespace App\Models;
 
-use PDO;
+use App\Database\MySQLiDatabase;
 
 /** Les 7 requêtes de l'énoncé (mêmes SQL que database/requetes.sql). */
 class RapportModel
 {
-    public function __construct(private PDO $db) {}
+    public function __construct(private MySQLiDatabase $db) {}
 
     /** 1. Par jour : moto, livreur, km, recette, carburant. */
     public function journalier(): array

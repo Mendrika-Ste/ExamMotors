@@ -2,7 +2,7 @@
 namespace App\Models;
 
 use InvalidArgumentException;
-use PDO;
+use App\Database\MySQLiDatabase;
 
 /**
  * Versement minimum par moto et taux de salaire (25 % / 8 %).
@@ -11,7 +11,7 @@ use PDO;
  */
 class ParametreModel
 {
-    public function __construct(private PDO $db) {}
+    public function __construct(private MySQLiDatabase $db) {}
 
     /** Historique complet des versements minimum. */
     public function historiqueVersements(): array

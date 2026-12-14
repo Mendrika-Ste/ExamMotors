@@ -2,13 +2,13 @@
 namespace App\Models;
 
 use InvalidArgumentException;
-use PDO;
-use PDOException;
+use App\Database\MySQLiDatabase;
+use mysqli_sql_exception;
 
 /** Saisie et lecture des tournées. */
 class TourneeModel
 {
-    public function __construct(private PDO $db) {}
+    public function __construct(private MySQLiDatabase $db) {}
 
     public function findAll(): array
     {
@@ -61,9 +61,9 @@ class TourneeModel
                 'INSERT INTO tournee (moto_id, livreur_id, depot_id, zone_id, debut, fin, recette, carburant)
                  VALUES (?,?,?,?,?,?,?,?)')
                 ->execute([$motoId, $livreurId, $depotId, $zoneId, $debut, $fin, $recette, $carburant]);
-        } catch (PDOException $e) {
+        } catch (mysqli_sql_exception $e) {
             // Message du trigger (SQLSTATE 45000) ou d'une contrainte : on le remonte tel quel à l'écran
-            if (($e->errorInfo[0] ?? '') === '45000') throw new InvalidArgumentException($e->errorInfo[2]);
+            if ($e->getSqlState() === '45000') throw new InvalidArgumentException($e->getMessage());
             throw new InvalidArgumentException('Enregistrement refusé par la base : données incohérentes.');
         }
     }

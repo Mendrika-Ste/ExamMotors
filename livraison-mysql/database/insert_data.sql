@@ -1,6 +1,6 @@
 -- =====================================================================
 --  Données de test (montants fictifs en Ariary) - lancer APRÈS create_tables.sql
---  mysql -u root -p livraison_moto < database/insert_data.sql
+--  mysql -u root -p livraison_moto < database/data_test.sql
 -- =====================================================================
 USE livraison_moto;
 START TRANSACTION;
@@ -44,14 +44,6 @@ INSERT INTO taux_salaire(taux_haut,taux_bas,date_effet) VALUES(25,8,'2026-01-01'
 INSERT INTO panne(moto_id,date_debut,date_fin) VALUES(2,'2026-10-30','2026-11-03');
 INSERT INTO panne(moto_id,date_debut,date_fin) VALUES(4,'2026-11-06','2026-11-07');
 INSERT INTO panne(moto_id,date_debut,date_fin) VALUES(3,'2026-10-12','2026-10-16');
-
--- Quelques tournées en octobre pour couvrir au moins deux mois de test.
--- Les dates sont choisies hors des périodes de panne.
-INSERT INTO tournee(moto_id,livreur_id,depot_id,zone_id,debut,fin,recette,carburant) VALUES(1,1,1,1,'2026-10-20 08:00:00','2026-10-20 09:05:00',18000,1500);
-INSERT INTO tournee(moto_id,livreur_id,depot_id,zone_id,debut,fin,recette,carburant) VALUES(1,1,2,3,'2026-10-20 09:25:00','2026-10-20 11:10:00',28000,2700);
-INSERT INTO tournee(moto_id,livreur_id,depot_id,zone_id,debut,fin,recette,carburant) VALUES(2,2,1,2,'2026-10-21 08:10:00','2026-10-21 10:15:00',32000,3500);
-INSERT INTO tournee(moto_id,livreur_id,depot_id,zone_id,debut,fin,recette,carburant) VALUES(3,3,2,6,'2026-10-22 07:55:00','2026-10-22 09:05:00',19000,1600);
-INSERT INTO tournee(moto_id,livreur_id,depot_id,zone_id,debut,fin,recette,carburant) VALUES(4,4,1,4,'2026-10-23 08:20:00','2026-10-23 10:25:00',30000,3200);
 INSERT INTO tournee(moto_id,livreur_id,depot_id,zone_id,debut,fin,recette,carburant) VALUES(1,2,2,6,'2026-11-02 07:50:00','2026-11-02 08:55:00',15400,1900);
 INSERT INTO tournee(moto_id,livreur_id,depot_id,zone_id,debut,fin,recette,carburant) VALUES(1,2,2,5,'2026-11-02 09:08:00','2026-11-02 11:01:00',35500,3900);
 INSERT INTO tournee(moto_id,livreur_id,depot_id,zone_id,debut,fin,recette,carburant) VALUES(3,4,2,4,'2026-11-02 07:32:00','2026-11-02 09:34:00',32200,3800);

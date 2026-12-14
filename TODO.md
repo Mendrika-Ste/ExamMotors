@@ -23,7 +23,7 @@
 | Identifiant Git étudiant 2 | Mendrika-Ste |
 | SGBD choisi | MySQL |
 | Lien du dépôt Git | https://github.com/Mendrika-Ste/ExamMotors |
-| Date de dernière mise à jour | 14 décembre 2026 |
+| Date de dernière mise à jour | 14 decembre 2026 |
 
 ## Avancement global
 

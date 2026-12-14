@@ -1,26 +1,27 @@
 <?php
 // Crée la base MySQL.
-// Usage :  php database/init.php            schéma + données de test   (⚠ EFFACE les tables existantes)
+// Usage :  php database/init.php            schéma + données de test (insert_data.sql)   (⚠ EFFACE les tables existantes)
 //          php database/init.php --vide     schéma seul                (⚠ EFFACE aussi)
 //          php database/init.php --vues     recrée seulement les 5 vues (vos données sont conservées)
 $config = require __DIR__ . '/../app/config/config.php';
+require __DIR__ . '/../app/Database/MySQLiDatabase.php';
 require __DIR__ . '/../app/Models/SchemaModel.php';
 
 try {
-    $pdo = new PDO($config['db_serveur_dsn'], $config['db_user'], $config['db_pass']);
-} catch (PDOException $e) {
+    // Connexion sans sélectionner de base : create_tables.sql crée puis sélectionne livraison_moto.
+    $db = new App\Database\MySQLiDatabase($config['db_host'], $config['db_user'], $config['db_pass'], '', $config['db_port']);
+} catch (mysqli_sql_exception $e) {
     fwrite(STDERR, "Connexion MySQL impossible : " . $e->getMessage() . "\n"
         . "Vérifier que MySQL est démarré et les variables DB_USER / DB_PASS.\n");
     exit(1);
 }
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 /**
  * Exécute un fichier .sql instruction par instruction (gère les lignes « DELIMITER $$ » des triggers).
  * Une erreur sur un TRIGGER n'est qu'un avertissement (droits SUPER / log_bin...) : on continue,
  * pour que les tables et les vues soient quand même créées. Toute autre erreur arrête le script.
  */
-function executer_fichier(PDO $pdo, string $fichier): int
+function executer_fichier(App\Database\MySQLiDatabase $db, string $fichier): int
 {
     $delimiteur = ';';
     $instruction = '';
@@ -33,9 +34,9 @@ function executer_fichier(PDO $pdo, string $fichier): int
         if (substr(rtrim($instruction), -strlen($delimiteur)) === $delimiteur) {
             $sql = substr(rtrim($instruction), 0, -strlen($delimiteur));
             try {
-                $pdo->exec($sql);
+                $db->exec($sql);
                 $nb++;
-            } catch (PDOException $e) {
+            } catch (mysqli_sql_exception $e) {
                 if (preg_match('/^\s*(CREATE|DROP)\s+TRIGGER/i', $sql)) {
                     fwrite(STDERR, "⚠ Trigger non créé : " . $e->getMessage() . "\n"
                         . "  (erreur 1419 : exécuter une fois  SET GLOBAL log_bin_trust_function_creators = 1;  puis relancer.)\n"
@@ -54,20 +55,19 @@ function executer_fichier(PDO $pdo, string $fichier): int
 
 $options = $argv ?? [];
 if (in_array('--vues', $options, true)) {
-    $n = executer_fichier($pdo, __DIR__ . '/vues.sql');
+    $n = executer_fichier($db, __DIR__ . '/vues.sql');
     echo "vues.sql          : $n instructions exécutées (données conservées)\n";
 } else {
-    $n = executer_fichier($pdo, __DIR__ . '/create_tables.sql');
+    $n = executer_fichier($db, __DIR__ . '/create_tables.sql');
     echo "create_tables.sql : $n instructions exécutées\n";
     if (!in_array('--vide', $options, true)) {
-        $n = executer_fichier($pdo, __DIR__ . '/insert_data.sql');
+        $n = executer_fichier($db, __DIR__ . '/insert_data.sql');
         echo "insert_data.sql   : $n instructions exécutées\n";
     }
 }
 
 // Contrôle final : la base est-elle complète ?
-$base = new PDO($config['db_dsn'], $config['db_user'], $config['db_pass']);
-$base->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$base = new App\Database\MySQLiDatabase($config['db_host'], $config['db_user'], $config['db_pass'], $config['db_name'], $config['db_port']);
 $p = (new App\Models\SchemaModel($base))->problemes();
 foreach ($p['erreurs'] as $m)         fwrite(STDERR, "✗ $m\n");
 foreach ($p['avertissements'] as $m)  fwrite(STDERR, "⚠ $m\n");

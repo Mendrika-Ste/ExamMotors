@@ -12,8 +12,9 @@ $port = env_ou('DB_PORT', '3306');
 $base = env_ou('DB_NAME', 'livraison_moto');   // doit correspondre au nom dans create_tables.sql
 
 return [
-    'db_serveur_dsn' => "mysql:host=$hote;port=$port;charset=utf8mb4",              // sans base (pour init.php)
-    'db_dsn'         => "mysql:host=$hote;port=$port;dbname=$base;charset=utf8mb4",
+    'db_host'        => $hote,
+    'db_port'        => (int) $port,
+    'db_name'        => $base,
     'db_user'        => env_ou('DB_USER', 'root'),
     'db_pass'        => env_ou('DB_PASS', ''),
     'views_path'     => __DIR__ . '/../views',
