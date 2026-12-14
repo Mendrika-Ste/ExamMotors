@@ -15,12 +15,12 @@
 
 | Champ | Valeur |
 |---|---|
-| Étudiant 1 : RANDRIANIAINA, Harena Sarobidy | |
-| Étudiant 1 : ETU004699 | |
-| Étudiant 1 : Mosa-Be | |
-| Étudiant 2 : ANDRIALALAINA, Mendrika Stephanie | |
-| Étudiant 2 : ETU004731 | |
-| Étudiant 2 : Mendrika-Ste | |
+| Étudiant 1 :  |RANDRIANIAINA Harena Sarobidy |
+| Étudiant 1 :  | ETU004699 |
+| Étudiant 1 :  |Mosa-Be |
+| Étudiant 2 :  |ANDRIALALAINA Mendrika Stephanie |
+| Étudiant 2 :  |ETU004731 |
+| Étudiant 2 :  |Mendrika-Ste |
 | SGBD choisi (MySQL ou PostgreSQL) | MySQL|
 | Lien du dépôt Git |https://github.com/Mendrika-Ste/ExamMotors |
 | Date de dernière mise à jour |14 decembre 2026 |
